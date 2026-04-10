@@ -1,124 +1,121 @@
 document.addEventListener("DOMContentLoaded", () => {
-
-  const API_KEY = "7w6pjVtrKZyi50nO2DRl3g7csbQNqpzyrOy891LY";
+  const API_KEY = "YOUR_NASA_API_KEY";
   let apodData = [];
 
+  const container = document.getElementById("container");
   const searchInput = document.getElementById("search");
   const filterSelect = document.getElementById("filter");
   const randomBtn = document.getElementById("randomBtn");
+  const toggleBtn = document.getElementById("themeToggle");
 
   async function getRandomAPOD() {
-    let url = `https://api.nasa.gov/planetary/apod?api_key=${API_KEY}&count=10`;
+    container.textContent = "Loading space pictures...";
+    randomBtn.disabled = true;
 
     try {
-      const res = await fetch(url);
-      const data = await res.json();
+      const response = await fetch(
+        `https://api.nasa.gov/planetary/apod?api_key=${API_KEY}&count=10`
+      );
+      const data = await response.json();
+
+      if (!response.ok || data.error || !Array.isArray(data)) {
+        throw new Error(
+          data.error?.message || "NASA returned an unexpected response."
+        );
+      }
 
       apodData = data;
-      render(apodData);
-
-    } catch (err) {
-      console.log(err);
+      updateDisplay();
+    } catch (error) {
+      container.textContent =
+        `${error.message} Check your NASA API key and internet connection, then try again.`;
+    } finally {
+      randomBtn.disabled = false;
     }
   }
 
   function render(items) {
-    const container = document.getElementById("container");
     container.innerHTML = "";
 
-    const validItems = items.filter(item =>
-      item && item.url && item.media_type === "image"
-    );
-
-    if (validItems.length === 0) {
-      container.innerHTML = "<p>No valid space images found 🚀</p>";
+    if (items.length === 0) {
+      container.textContent = "No results found. Try another search or filter.";
       return;
     }
 
-    validItems.forEach(item => {
-      const div = document.createElement("div");
+    items.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "apod-card";
 
-      div.innerHTML = `
-        <h3>${item.title}</h3>
-        <p>${item.explanation}</p>
-        <img src="${item.url}" width="300" class="space-img" />
-        <br>
-        <button class="full-btn">🔍 Fullscreen</button>
-      `;
+      const heading = document.createElement("h3");
+      heading.textContent = item.title || "Untitled";
+      card.appendChild(heading);
 
-      const img = div.querySelector(".space-img");
-      const btn = div.querySelector(".full-btn");
+      const date = document.createElement("p");
+      date.textContent = item.date || "";
+      card.appendChild(date);
 
-      btn.addEventListener("click", () => {
-        goFull(img);
-      });
+      const explanation = document.createElement("p");
+      const text = item.explanation || "No description available.";
+      explanation.textContent =
+        text.length > 150 ? `${text.slice(0, 150)}...` : text;
+      card.appendChild(explanation);
 
-      container.appendChild(div);
+      if (item.media_type === "image") {
+        const image = document.createElement("img");
+        image.src = item.hdurl || item.url;
+        image.alt = item.title || "NASA astronomy picture";
+        image.loading = "lazy";
+        image.className = "space-img";
+        card.appendChild(image);
+      } else if (item.media_type === "video") {
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = "Watch NASA video";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.appendChild(link);
+      }
+
+      container.appendChild(card);
     });
   }
+
   function updateDisplay() {
-    const searchValue = searchInput.value.toLowerCase();
+    const searchValue = searchInput.value.trim().toLowerCase();
     const filterValue = filterSelect.value;
 
-    const filtered = apodData
-      .filter(item => {
-        const title = item.title ? item.title.toLowerCase() : "";
-        const desc = item.explanation ? item.explanation.toLowerCase() : "";
+    const filtered = apodData.filter((item) => {
+      const text =
+        `${item.title || ""} ${item.explanation || ""}`.toLowerCase();
 
-        return title.includes(searchValue) || desc.includes(searchValue);
-      })
-      .filter(item => {
-        if (filterValue === "image") return item.media_type === "image";
-        if (filterValue === "video") return item.media_type === "video";
-        return true;
-      });
+      const matchesSearch = text.includes(searchValue);
+      const matchesType =
+        filterValue === "all" || item.media_type === filterValue;
+
+      return matchesSearch && matchesType;
+    });
 
     render(filtered);
   }
+
   randomBtn.addEventListener("click", getRandomAPOD);
   searchInput.addEventListener("input", updateDisplay);
   filterSelect.addEventListener("change", updateDisplay);
 
-});
-function goFull(element) {
-  if (!element) return;
-
-  if (element.requestFullscreen) {
-    element.requestFullscreen();
-  } else if (element.webkitRequestFullscreen) {
-    element.webkitRequestFullscreen();
-  } else if (element.msRequestFullscreen) {
-    element.msRequestFullscreen();
-  } else {
-    alert("Fullscreen not supported");
+  function setTheme(theme) {
+    document.body.classList.toggle("light", theme === "light");
+    toggleBtn.textContent =
+      theme === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
+    localStorage.setItem("theme", theme);
   }
-}
 
-document.addEventListener("DOMContentLoaded", () => {
-
-  const toggleBtn = document.getElementById("themeToggle");
-
-  if (!toggleBtn) return;
+  setTheme(localStorage.getItem("theme") || "dark");
 
   toggleBtn.addEventListener("click", () => {
-    document.body.classList.toggle("light");
-
-    if (document.body.classList.contains("light")) {
-      toggleBtn.textContent = "🌙 Dark Mode";
-      localStorage.setItem("theme", "light");
-    } else {
-      toggleBtn.textContent = "☀️ Light Mode";
-      localStorage.setItem("theme", "dark");
-    }
+    setTheme(
+      document.body.classList.contains("light") ? "dark" : "light"
+    );
   });
 
-  const savedTheme = localStorage.getItem("theme");
-
-  if (savedTheme === "light") {
-    document.body.classList.add("light");
-    toggleBtn.textContent = "🌙 Dark Mode";
-  } else {
-    toggleBtn.textContent = "☀️ Light Mode";
-  }
-
+  getRandomAPOD();
 });
