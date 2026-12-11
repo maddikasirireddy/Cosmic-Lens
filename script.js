@@ -33,8 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
       currentAPOD = data;
 
       title.textContent = data.title || "Astronomy Picture of the Day";
-      description.textContent =
-        data.explanation || "No description available.";
+
+      // Display NASA's formatted HTML description
+      description.innerHTML =
+        data.basic_html || data.explanation || "No description available.";
 
       if (data.media_type === "image") {
         image.src = data.hdurl || "";
@@ -61,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     getAPOD(datePicker.value);
   });
 
-  // HD toggle (new API provides hdurl as the available image)
+  // HD toggle
   hdToggle.addEventListener("change", () => {
     if (currentAPOD?.media_type === "image") {
       image.src = currentAPOD.hdurl || "";
