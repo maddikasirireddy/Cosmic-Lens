@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const title = document.getElementById("title");
   const image = document.getElementById("img");
+  image.insertAdjacentElement("afterend", title);
   const description = document.getElementById("desc");
   const datePicker = document.getElementById("datePicker");
   const hdToggle = document.getElementById("hdToggle");
