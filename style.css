@@ -208,3 +208,28 @@ body.light #datePicker,#search,#filter{
     font-weight: 600;
     margin: 16px auto 24px;
 }
+/* Image spacing and alignment */
+#img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 20px auto 40px;
+}
+
+/* Picture title */
+#title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    background: linear-gradient(90deg, #20cfff, #b78aff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 auto 8px;
+    text-shadow: 0 0 12px rgba(32, 207, 255, 0.2);
+}
+
+/* Description */
+#desc {
+    margin-top: 0;
+}
