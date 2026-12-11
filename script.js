@@ -14,9 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
     image.style.display = "none";
 
     try {
-      const datePart = date ? `&date=${encodeURIComponent(date)}` : "";
+      const datePart = date ? `?date=${encodeURIComponent(date)}` : "";
+
       const response = await fetch(
-        `https://api.nasa.gov/planetary/apod?api_key=${API_KEY}${datePart}`
+        `https://science.nasa.gov/wp-json/wp/v2/apod-basic${datePart}`
       );
       const data = await response.json();
 
