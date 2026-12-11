@@ -56,10 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.appendChild(date);
 
       const explanation = document.createElement("p");
-      const text = item.explanation || "No description available.";
-
-      explanation.textContent =
-        text.length > 150 ? text.slice(0, 150) + "..." : text;
+      explanation.innerHTML = item.explanation || "No description available.";
 
       card.appendChild(explanation);
 

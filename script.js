@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   const title = document.getElementById("title");
   const image = document.getElementById("img");
@@ -34,16 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       title.textContent = data.title || "Astronomy Picture of the Day";
 
-      // Display NASA's formatted HTML description
-      const content = document.createElement("div");
-
-      content.innerHTML = data.basic_html || data.explanation || "No description available.";
-
-      content.querySelectorAll("img, picture, figure").forEach((element) => {
-        element.remove();
-      });
-
-      description.innerHTML = content.innerHTML;
+      // Display only the explanation, not the entire NASA page
+      description.innerHTML =
+        data.explanation || "No description available.";
 
       if (data.media_type === "image") {
         image.src = data.hdurl || "";
@@ -51,11 +45,23 @@ document.addEventListener("DOMContentLoaded", () => {
         image.style.display = "block";
       } else {
         image.removeAttribute("src");
+
         title.textContent += " (Video)";
-        description.textContent +=
-          "\n\nThis entry contains video or other media. Visit NASA's page: " +
-          data.permalink;
+
+        const message = document.createElement("p");
+        message.textContent =
+          "This entry contains video or other media. ";
+
+        const link = document.createElement("a");
+        link.href = data.permalink;
+        link.textContent = "View on NASA";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        message.appendChild(link);
+        description.appendChild(message);
       }
+
     } catch (error) {
       title.textContent = "Unable to load today's space picture";
       description.textContent =
