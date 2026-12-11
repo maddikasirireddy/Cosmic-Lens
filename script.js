@@ -1,7 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Replace this with a NEW key from https://api.nasa.gov/
-  const API_KEY = "YOUR_NASA_API_KEY";
-
+  const API_KEY = "LTQTHP6QFrM9HwrncBLffrwRDgHfMprfkPHWTmnW";
   const title = document.getElementById("title");
   const image = document.getElementById("img");
   const description = document.getElementById("desc");
