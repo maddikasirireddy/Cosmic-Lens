@@ -35,8 +35,15 @@ document.addEventListener("DOMContentLoaded", () => {
       title.textContent = data.title || "Astronomy Picture of the Day";
 
       // Display NASA's formatted HTML description
-      description.innerHTML =
-        data.basic_html || data.explanation || "No description available.";
+      const content = document.createElement("div");
+
+      content.innerHTML = data.basic_html || data.explanation || "No description available.";
+
+      content.querySelectorAll("img, picture, figure").forEach((element) => {
+        element.remove();
+      });
+
+      description.innerHTML = content.innerHTML;
 
       if (data.media_type === "image") {
         image.src = data.hdurl || "";

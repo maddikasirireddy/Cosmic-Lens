@@ -1,5 +1,5 @@
+
 document.addEventListener("DOMContentLoaded", () => {
-  const API_KEY = "YOUR_NASA_API_KEY";
   let apodData = [];
 
   const container = document.getElementById("container");
@@ -14,21 +14,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        `https://api.nasa.gov/planetary/apod?api_key=${API_KEY}&count=10`
+        "https://science.nasa.gov/wp-json/wp/v2/apod-basic?count=10"
       );
+
       const data = await response.json();
 
-      if (!response.ok || data.error || !Array.isArray(data)) {
-        throw new Error(
-          data.error?.message || "NASA returned an unexpected response."
-        );
+      if (!response.ok || !Array.isArray(data)) {
+        throw new Error("NASA returned an unexpected response.");
       }
 
       apodData = data;
       updateDisplay();
+
     } catch (error) {
       container.textContent =
-        `${error.message} Check your NASA API key and internet connection, then try again.`;
+        error.message + " Please try again.";
     } finally {
       randomBtn.disabled = false;
     }
@@ -38,7 +38,8 @@ document.addEventListener("DOMContentLoaded", () => {
     container.innerHTML = "";
 
     if (items.length === 0) {
-      container.textContent = "No results found. Try another search or filter.";
+      container.textContent =
+        "No results found. Try another search or filter.";
       return;
     }
 
@@ -56,21 +57,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const explanation = document.createElement("p");
       const text = item.explanation || "No description available.";
+
       explanation.textContent =
-        text.length > 150 ? `${text.slice(0, 150)}...` : text;
+        text.length > 150 ? text.slice(0, 150) + "..." : text;
+
       card.appendChild(explanation);
 
       if (item.media_type === "image") {
         const image = document.createElement("img");
-        image.src = item.hdurl || item.url;
-        image.alt = item.title || "NASA astronomy picture";
+        image.src = item.hdurl || "";
+        image.alt = item.alt || item.title || "NASA space image";
         image.loading = "lazy";
         image.className = "space-img";
         card.appendChild(image);
-      } else if (item.media_type === "video") {
+
+      } else {
         const link = document.createElement("a");
-        link.href = item.url;
-        link.textContent = "Watch NASA video";
+        link.href = item.permalink;
+        link.textContent = "View on NASA";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         card.appendChild(link);
@@ -89,6 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `${item.title || ""} ${item.explanation || ""}`.toLowerCase();
 
       const matchesSearch = text.includes(searchValue);
+
       const matchesType =
         filterValue === "all" || item.media_type === filterValue;
 
@@ -104,8 +109,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setTheme(theme) {
     document.body.classList.toggle("light", theme === "light");
+
     toggleBtn.textContent =
       theme === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
+
     localStorage.setItem("theme", theme);
   }
 
