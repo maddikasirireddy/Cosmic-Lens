@@ -21,12 +21,13 @@ CosmicLens is a simple web application for exploring NASA's Astronomy Picture of
 ## Setup
 
 1. Get a NASA API key at <https://api.nasa.gov/>.
-2. Open `script.js` and `explore.js`.
-3. Replace `YOUR_NASA_API_KEY` in both files with your new NASA API key.
-4. Open `index.html` using a local web server (for example, VS Code Live Server).
+2. Copy `.env.example` to `.env` and set `NASA_API_KEY` to your NASA API key.
+3. Run locally with Vercel CLI (`vercel dev`) or deploy with `NASA_API_KEY` configured as a server-side environment variable.
 
-The API key is included in frontend JavaScript and is visible to anyone using the site. For a public production deployment, use a backend/serverless proxy to protect the key and apply rate limiting.
+API requests from the frontend are proxied through the serverless function in `api/apod.js`, keeping `NASA_API_KEY` out of client-side code.
 
 ## API
 
 NASA Astronomy Picture of the Day: <https://api.nasa.gov/>
+
+> **Known Upstream Issue (HTTP 503):** `https://api.nasa.gov/planetary/apod` may return `HTTP 503` (`upstream connect error or disconnect/reset before headers. reset reason: connection timeout` / `connection termination`) when NASA's APOD backend behind `api-umbrella` experiences an outage. Valid API keys still authenticate normally (returning `X-RateLimit-*` headers on `api.nasa.gov`), and `api/apod.js` returns a sanitized error without exposing `NASA_API_KEY`.

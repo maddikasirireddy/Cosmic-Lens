@@ -17,31 +17,35 @@ document.addEventListener("DOMContentLoaded", () => {
     image.style.display = "none";
 
     try {
-      let url = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
+      let url = "/api/apod";
 
       if (date) {
-        const nasaDate = date.replaceAll("-", "").slice(2);
-        url += `/${nasaDate}`;
+        url += `?date=${encodeURIComponent(date)}`;
       }
 
       const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error("Could not load NASA's picture.");
-      }
-
       const data = await response.json();
+
+      if (!response.ok || data.error) {
+        throw new Error(
+          data.error?.message ||
+            (typeof data.error === "string" ? data.error : "") ||
+            data.msg ||
+            "Could not load NASA's picture."
+        );
+      }
 
       currentAPOD = data;
 
       title.textContent = data.title || "Astronomy Picture of the Day";
 
       // Display only the explanation, not the entire NASA page
-      description.innerHTML =
+      description.textContent =
         data.explanation || "No description available.";
 
       if (data.media_type === "image") {
-        image.src = data.hdurl || "";
+        image.src =
+          hdToggle.checked && data.hdurl ? data.hdurl : data.url || "";
         image.alt = data.alt || data.title || "NASA space image";
         image.style.display = "block";
       } else {
@@ -53,13 +57,16 @@ document.addEventListener("DOMContentLoaded", () => {
         message.textContent =
           "This entry contains video or other media. ";
 
-        const link = document.createElement("a");
-        link.href = data.permalink;
-        link.textContent = "View on NASA";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        const videoUrl = data.url || data.permalink;
+        if (videoUrl) {
+          const link = document.createElement("a");
+          link.href = videoUrl;
+          link.textContent = "View on NASA";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
 
-        message.appendChild(link);
+          message.appendChild(link);
+        }
         description.appendChild(message);
       }
 
@@ -80,7 +87,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // HD toggle
   hdToggle.addEventListener("change", () => {
     if (currentAPOD?.media_type === "image") {
-      image.src = currentAPOD.hdurl || "";
+      image.src =
+        hdToggle.checked && currentAPOD.hdurl
+          ? currentAPOD.hdurl
+          : currentAPOD.url || "";
     }
   });
 

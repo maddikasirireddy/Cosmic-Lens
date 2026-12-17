@@ -13,14 +13,17 @@ document.addEventListener("DOMContentLoaded", () => {
     randomBtn.disabled = true;
 
     try {
-      const response = await fetch(
-        "https://science.nasa.gov/wp-json/wp/v2/apod-basic?count=10"
-      );
+      const response = await fetch("/api/apod?count=10");
 
       const data = await response.json();
 
-      if (!response.ok || !Array.isArray(data)) {
-        throw new Error("NASA returned an unexpected response.");
+      if (!response.ok || data.error || !Array.isArray(data)) {
+        throw new Error(
+          data.error?.message ||
+            (typeof data.error === "string" ? data.error : "") ||
+            data.msg ||
+            "NASA returned an unexpected response."
+        );
       }
 
       apodData = data;
@@ -56,25 +59,28 @@ document.addEventListener("DOMContentLoaded", () => {
       card.appendChild(date);
 
       const explanation = document.createElement("p");
-      explanation.innerHTML = item.explanation || "No description available.";
+      explanation.textContent = item.explanation || "No description available.";
 
       card.appendChild(explanation);
 
       if (item.media_type === "image") {
         const image = document.createElement("img");
-        image.src = item.hdurl || "";
+        image.src = item.url || item.hdurl || "";
         image.alt = item.alt || item.title || "NASA space image";
         image.loading = "lazy";
         image.className = "space-img";
         card.appendChild(image);
 
       } else {
-        const link = document.createElement("a");
-        link.href = item.permalink;
-        link.textContent = "View on NASA";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        card.appendChild(link);
+        const videoUrl = item.url || item.permalink;
+        if (videoUrl) {
+          const link = document.createElement("a");
+          link.href = videoUrl;
+          link.textContent = "View on NASA";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.appendChild(link);
+        }
       }
 
       container.appendChild(card);
