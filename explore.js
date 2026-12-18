@@ -72,10 +72,10 @@ document.addEventListener("DOMContentLoaded", () => {
         card.appendChild(image);
 
       } else {
-        const videoUrl = item.url || item.permalink;
-        if (videoUrl) {
+        const articleUrl = item.permalink || item.url;
+        if (articleUrl) {
           const link = document.createElement("a");
-          link.href = videoUrl;
+          link.href = articleUrl;
           link.textContent = "View on NASA";
           link.target = "_blank";
           link.rel = "noopener noreferrer";

@@ -11,6 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentAPOD = null;
 
+  function hasMultipleResolutions(apod) {
+    return Boolean(
+      apod?.media_type === "image" &&
+        apod.hdurl &&
+        apod.url &&
+        apod.hdurl !== apod.url
+    );
+  }
+
   async function getAPOD(date = "") {
     title.textContent = "Loading...";
     description.textContent = "";
@@ -44,11 +53,14 @@ document.addEventListener("DOMContentLoaded", () => {
         data.explanation || "No description available.";
 
       if (data.media_type === "image") {
-        image.src =
-          hdToggle.checked && data.hdurl ? data.hdurl : data.url || "";
+        const stdUrl = data.url || data.hdurl || "";
+        const canSwitchHd = hasMultipleResolutions(data);
+        hdToggle.disabled = !canSwitchHd;
+        image.src = canSwitchHd && hdToggle.checked ? data.hdurl : stdUrl;
         image.alt = data.alt || data.title || "NASA space image";
         image.style.display = "block";
       } else {
+        hdToggle.disabled = true;
         image.removeAttribute("src");
 
         title.textContent += " (Video)";
@@ -57,10 +69,10 @@ document.addEventListener("DOMContentLoaded", () => {
         message.textContent =
           "This entry contains video or other media. ";
 
-        const videoUrl = data.url || data.permalink;
-        if (videoUrl) {
+        const articleUrl = data.permalink || data.url;
+        if (articleUrl) {
           const link = document.createElement("a");
-          link.href = videoUrl;
+          link.href = articleUrl;
           link.textContent = "View on NASA";
           link.target = "_blank";
           link.rel = "noopener noreferrer";
@@ -71,6 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
     } catch (error) {
+      hdToggle.disabled = true;
       title.textContent = "Unable to load today's space picture";
       description.textContent =
         error.message + " Check your internet connection and try again.";
@@ -86,11 +99,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // HD toggle
   hdToggle.addEventListener("change", () => {
-    if (currentAPOD?.media_type === "image") {
-      image.src =
-        hdToggle.checked && currentAPOD.hdurl
-          ? currentAPOD.hdurl
-          : currentAPOD.url || "";
+    if (hasMultipleResolutions(currentAPOD)) {
+      image.src = hdToggle.checked
+        ? currentAPOD.hdurl
+        : currentAPOD.url || currentAPOD.hdurl || "";
     }
   });
 
